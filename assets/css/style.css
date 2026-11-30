@@ -478,6 +478,11 @@ input:focus-visible, select:focus-visible { border-color: var(--rose); outline: 
 .tl__item[data-state="now"] .tl__card { border-color: var(--rose); box-shadow: var(--e-2); }
 
 .tl__head { padding: var(--s-4) var(--s-5); border-bottom: 1px solid var(--divider); }
+.tl__card--collapsed .tl__head { border-bottom: 0; }
+.tl__phase-toggle { margin-top: var(--s-3); }
+.tl__card--complete { border-color: color-mix(in srgb, var(--ok) 48%, var(--border)); }
+.tl__card--complete .tl__phase-toggle { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+.tl__phase-body[hidden] { display: none; }
 .tl__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-bottom: var(--s-2); }
 .tl__phase { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 .tl__title { font-size: 1.16rem; margin-bottom: var(--s-1); }
@@ -618,34 +623,6 @@ input:focus-visible, select:focus-visible { border-color: var(--rose); outline: 
   .step__tick { position: static; margin: -10px 0 -10px -10px; }
   .step__n, .step__title { padding-left: 0; }
 }
-
-/* ---------- 9. Checklist ---------- */
-.check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.check {
-  display: flex; align-items: flex-start; gap: var(--s-3);
-  min-height: 44px; padding: 10px 12px; margin: 0;
-  border-radius: var(--r-md); cursor: pointer;
-  transition: background var(--dur) var(--ease-out);
-}
-.check:hover { background: var(--surface-3); }
-.check input {
-  appearance: none; -webkit-appearance: none;
-  flex: none; width: 22px; height: 22px; margin: 2px 0 0;
-  border: 2px solid var(--border-strong); border-radius: 7px;
-  background: var(--surface); cursor: pointer; position: relative;
-  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-}
-.check input:hover { border-color: var(--rose); }
-.check input:checked { background: var(--ok); border-color: var(--ok); }
-.check input:checked::after {
-  content: ""; position: absolute; left: 6px; top: 2px;
-  width: 5px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0;
-  transform: rotate(45deg);
-}
-.check input:focus-visible { outline: 3px solid color-mix(in srgb, var(--rose) 45%, transparent); outline-offset: 2px; }
-.check__text { font-size: .95rem; color: var(--ink); line-height: 1.5; }
-.check input:checked ~ .check__text { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--border-strong); }
-.check__note { display: block; font-size: .82rem; color: var(--ink-3); margin-top: 2px; }
 
 .progress {
   height: 10px; border-radius: var(--r-pill); background: var(--surface-3);

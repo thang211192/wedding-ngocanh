@@ -283,7 +283,6 @@
     renderTimelineDates(wd);
   }
 
-  /* ---------------- 6. Checklist ---------------- */
   function updateProgressBar(barEl, labelEl, done, total) {
     var pct = total ? Math.round((done / total) * 100) : 0;
     if (barEl) {
@@ -300,77 +299,29 @@
     if (labelEl) labelEl.textContent = done + '/' + total + ' · ' + pct + '%';
   }
 
-  function refreshChecklist() {
-    var all = $$('.check input[type="checkbox"][data-task]');
-    var doneAll = 0;
-
-    $$('[data-group]').forEach(function (group) {
-      var boxes = $$('input[type="checkbox"][data-task]', group);
-      var done = boxes.filter(function (b) { return b.checked; }).length;
-      updateProgressBar($('.progress__bar', group), $('.progress-head__n', group), done, boxes.length);
-      var counter = $('.acc__count', group);
-      if (counter) counter.textContent = done + '/' + boxes.length;
-    });
-
-    doneAll = all.filter(function (b) { return b.checked; }).length;
-    updateProgressBar($('#overallBar'), $('#overallNum'), doneAll, all.length);
-
-    var remain = $('#overallRemain');
-    if (remain) {
-      var left = all.length - doneAll;
-      remain.textContent = left === 0 ? 'Xong hết rồi — tuyệt vời!' : 'Còn ' + left + ' việc chưa xong';
-    }
+  /* ---------------- 6. Lộ trình 131 bước ----------------
+     Đây là nguồn duy nhất cho cả hướng dẫn chi tiết và tiến độ chuẩn bị,
+     được lưu dưới khoá 'steps'. */
+  function setPhaseCollapsed(card, collapsed) {
+    if (!card) return;
+    var body = $('.tl__phase-body', card);
+    var button = $('.tl__phase-toggle', card);
+    if (!body || !button) return;
+    body.hidden = collapsed;
+    card.classList.toggle('tl__card--collapsed', collapsed);
+    button.setAttribute('aria-expanded', String(!collapsed));
+    button.textContent = collapsed ? 'Mở lại giai đoạn' : 'Thu gọn giai đoạn';
   }
 
-  function initChecklist() {
-    var saved = store.get('tasks', {});
-    var boxes = $$('.check input[type="checkbox"][data-task]');
-
-    boxes.forEach(function (b) {
-      var id = b.getAttribute('data-task');
-      if (saved[id]) b.checked = true;
-      b.addEventListener('change', function () {
-        var s = store.get('tasks', {});
-        if (b.checked) s[id] = 1; else delete s[id];
-        store.set('tasks', s);
-        refreshChecklist();
-      });
-    });
-
-    var resetBtn = $('#resetTasks');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', function () {
-        if (!window.confirm('Bỏ tick toàn bộ checklist? Thao tác này không hoàn tác được.')) return;
-        store.del('tasks');
-        boxes.forEach(function (b) { b.checked = false; });
-        refreshChecklist();
-        toast('Đã xoá toàn bộ tiến độ checklist.');
-      });
-    }
-
-    var expandBtn = $('#expandAll');
-    if (expandBtn) {
-      expandBtn.addEventListener('click', function () {
-        var accs = $$('#chuan-bi .acc');
-        var anyClosed = accs.some(function (a) { return !a.open; });
-        accs.forEach(function (a) { a.open = anyClosed; });
-        expandBtn.textContent = anyClosed ? 'Thu gọn tất cả' : 'Mở tất cả';
-      });
-    }
-
-    refreshChecklist();
-  }
-
-  /* ---------------- 6b. Chi tiết từng bước ----------------
-     Tách hẳn khỏi checklist 114 việc ở mục "Chuẩn bị": đây là hướng dẫn
-     CÁCH LÀM theo trình tự, lưu riêng dưới khoá 'steps'. Hai nơi không
-     ghi đè tiến độ của nhau. */
   function refreshSteps() {
     var all = $$('.step input[type="checkbox"][data-step]');
 
     $$('[data-steps]').forEach(function (group) {
       var boxes = $$('input[type="checkbox"][data-step]', group);
       var done = boxes.filter(function (b) { return b.checked; }).length;
+      var card = group.closest('.tl__card');
+      var wasComplete = card && card.classList.contains('tl__card--complete');
+      var isComplete = boxes.length > 0 && done === boxes.length;
       updateProgressBar($('.progress__bar', group), null, done, boxes.length);
       var counter = $('.steps__count', group);
       if (counter) counter.textContent = done + '/' + boxes.length + ' bước';
@@ -378,6 +329,11 @@
       var clearAllBtn = $('[data-step-action="clear-all"]', group);
       if (checkAllBtn) checkAllBtn.disabled = done === boxes.length;
       if (clearAllBtn) clearAllBtn.disabled = done === 0;
+      if (card) {
+        card.classList.toggle('tl__card--complete', isComplete);
+        if (isComplete && !wasComplete) setPhaseCollapsed(card, true);
+        if (!isComplete && wasComplete) setPhaseCollapsed(card, false);
+      }
     });
 
     var done = all.filter(function (b) { return b.checked; }).length;
@@ -388,6 +344,30 @@
     var saved = store.get('steps', {});
     var boxes = $$('.step input[type="checkbox"][data-step]');
     if (!boxes.length) return;
+
+    $$('#lo-trinh .tl__card').forEach(function (card, index) {
+      var head = $('.tl__head', card);
+      if (!head || $('.tl__phase-body', card)) return;
+
+      var body = document.createElement('div');
+      body.className = 'tl__phase-body';
+      body.id = 'noi-dung-giai-doan-' + (index + 1);
+      Array.prototype.slice.call(card.children).forEach(function (child) {
+        if (child !== head) body.appendChild(child);
+      });
+      card.appendChild(body);
+
+      var button = document.createElement('button');
+      button.className = 'btn btn--ghost btn--sm tl__phase-toggle';
+      button.type = 'button';
+      button.setAttribute('aria-controls', body.id);
+      button.setAttribute('aria-expanded', 'true');
+      button.textContent = 'Thu gọn giai đoạn';
+      head.appendChild(button);
+      button.addEventListener('click', function () {
+        setPhaseCollapsed(card, !body.hidden);
+      });
+    });
 
     boxes.forEach(function (b) {
       var id = b.getAttribute('data-step');
@@ -440,9 +420,14 @@
     if (expandBtn) {
       expandBtn.addEventListener('click', function () {
         var groups = $$('#lo-trinh .steps');
-        var anyClosed = groups.some(function (g) { return !g.open; });
-        groups.forEach(function (g) { g.open = anyClosed; });
-        expandBtn.textContent = anyClosed ? 'Thu gọn tất cả chi tiết' : 'Mở tất cả chi tiết';
+        var cards = $$('#lo-trinh .tl__card');
+        var anyClosed = cards.some(function (card) {
+          var body = $('.tl__phase-body', card);
+          return body && body.hidden;
+        });
+        cards.forEach(function (card) { setPhaseCollapsed(card, !anyClosed); });
+        groups.forEach(function (group) { group.open = anyClosed; });
+        expandBtn.textContent = anyClosed ? 'Thu gọn tất cả giai đoạn' : 'Mở tất cả giai đoạn';
       });
     }
 
@@ -459,13 +444,18 @@
 
     // In ra giấy thì mở hết, in xong trả lại như cũ — bản in phải đủ nội dung.
     var reopen = [];
+    var collapsedForPrint = [];
     window.addEventListener('beforeprint', function () {
+      collapsedForPrint = $$('#lo-trinh .tl__card--collapsed');
+      collapsedForPrint.forEach(function (card) { setPhaseCollapsed(card, false); });
       reopen = $$('#lo-trinh .steps, #an-noi .acc').filter(function (g) { return !g.open; });
       reopen.forEach(function (g) { g.open = true; });
     });
     window.addEventListener('afterprint', function () {
       reopen.forEach(function (g) { g.open = false; });
+      collapsedForPrint.forEach(function (card) { setPhaseCollapsed(card, true); });
       reopen = [];
+      collapsedForPrint = [];
     });
 
     refreshSteps();
@@ -1029,7 +1019,7 @@
     var resetAll = $('#resetAll');
     if (resetAll) {
       resetAll.addEventListener('click', function () {
-        if (!window.confirm('Xoá toàn bộ dữ liệu đã lưu trên trình duyệt này (các bước trong lộ trình, checklist, ngân sách, ngày cưới, danh sách quán muốn đi)?')) return;
+        if (!window.confirm('Xoá toàn bộ dữ liệu đã lưu trên trình duyệt này (tiến độ lộ trình, ngân sách, ngày cưới, danh sách quán muốn đi)?')) return;
         store.clearAll();
         window.location.reload();
       });
@@ -1054,7 +1044,6 @@
     initMenu();
     initSpy();
     initWeddingDate();
-    initChecklist();
     initSteps();
     initBudget();
     initTrap();

@@ -347,7 +347,7 @@ describe("lưu quán muốn đi", () => {
     const { page, close } = await open();
     try {
       await page.evaluate(() => {
-        localStorage.setItem("wnc:tasks", JSON.stringify({ a: true }));
+        localStorage.setItem("wnc:steps", JSON.stringify({ a: true }));
         localStorage.setItem("wnc:budget", JSON.stringify({ b: 1 }));
       });
       await page.locator('.eat[data-id="gac-mien"] .eat__save').click();
@@ -358,11 +358,11 @@ describe("lưu quán muốn đi", () => {
 
       const conLai = await page.evaluate(() => ({
         eats: localStorage.getItem("wnc:eats"),
-        tasks: localStorage.getItem("wnc:tasks"),
+        steps: localStorage.getItem("wnc:steps"),
         budget: localStorage.getItem("wnc:budget"),
       }));
       assert.equal(conLai.eats, "[]");
-      assert.equal(conLai.tasks, '{"a":true}');
+      assert.equal(conLai.steps, '{"a":true}');
       assert.equal(conLai.budget, '{"b":1}');
     } finally { await close(); }
   });

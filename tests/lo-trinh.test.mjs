@@ -2,8 +2,8 @@
 //
 // Cùng một seam với bộ test trang ăn uống: trang thật, trình duyệt thật, chỉ
 // khẳng định những gì người dùng nhìn thấy và bấm được. Điểm phải giữ bằng mọi
-// giá là hai hệ tiến độ — các bước trong Lộ trình và checklist 114 việc ở mục
-// Chuẩn bị — không được ghi đè lên nhau.
+// giá là hệ tiến độ duy nhất của 131 bước trong Lộ trình: không còn checklist
+// Chuẩn bị riêng gây trùng lặp nội dung và trạng thái.
 
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -108,6 +108,7 @@ describe("chi tiết từng bước", () => {
     try {
       const first = page.locator('[data-steps="gd1"]');
       const second = page.locator('[data-steps="gd2"]');
+      const firstCard = first.locator("xpath=../..");
       await first.locator("summary").click();
 
       await first.getByRole("button", { name: "Tích tất cả", exact: true }).click();
@@ -115,11 +116,13 @@ describe("chi tiết từng bước", () => {
       assert.equal(await first.locator("input[data-step]:checked").count(), firstTotal);
       assert.equal(await second.locator("input[data-step]:checked").count(), 0);
       assert.equal(await first.locator(".steps__count").textContent(), `${firstTotal}/${firstTotal} bước`);
+      assert.equal(await firstCard.locator(".tl__phase-body").isHidden(), true);
 
       await page.reload();
       assert.equal(await first.locator("input[data-step]:checked").count(), firstTotal);
       assert.equal(await second.locator("input[data-step]:checked").count(), 0);
 
+      await firstCard.locator(".tl__phase-toggle").click();
       await first.locator("summary").click();
       await first.getByRole("button", { name: "Bỏ tích tất cả", exact: true }).click();
       assert.equal(await first.locator("input[data-step]:checked").count(), 0);
@@ -129,43 +132,60 @@ describe("chi tiết từng bước", () => {
     }
   });
 
-  test("tiến độ các bước và checklist 114 việc không ghi đè nhau", async () => {
+  test("lộ trình là hệ tiến độ duy nhất và được lưu qua lần tải lại", async () => {
     const { page, close } = await open();
     try {
       const group = page.locator('[data-steps="gd1"]');
       await group.locator("summary").click();
       await group.locator("input[data-step]").first().check();
-      await page.locator('#chuan-bi input[data-task]').first().check();
       await page.reload();
 
-      // Cả hai đều còn, mỗi bên lưu dưới khoá riêng.
       assert.ok(await group.locator("input[data-step]").first().isChecked());
-      assert.ok(await page.locator('#chuan-bi input[data-task]').first().isChecked());
+      assert.equal(await page.locator("#chuan-bi").count(), 0);
+      assert.equal(await page.locator("input[data-task]").count(), 0);
 
       const keys = await page.evaluate(() => Object.keys(localStorage).sort());
       assert.ok(keys.includes("wnc:steps"), keys.join(","));
-      assert.ok(keys.includes("wnc:tasks"), keys.join(","));
 
-      // Xoá tiến độ các bước không được đụng tới checklist.
       await page.locator("#resetSteps").click();
       assert.equal(await group.locator("input[data-step]").first().isChecked(), false);
-      assert.ok(await page.locator('#chuan-bi input[data-task]').first().isChecked());
     } finally {
       await close();
     }
   });
 
-  test('nút "Mở tất cả chi tiết" mở hết rồi thu gọn hết', async () => {
+  test('giai đoạn hoàn thành tự thu gọn, vẫn mở lại được khi cần', async () => {
+    const { page, close } = await open();
+    try {
+      const first = page.locator('[data-steps="gd1"]');
+      const card = first.locator("xpath=../..");
+      await first.locator("summary").click();
+      await first.getByRole("button", { name: "Tích tất cả", exact: true }).click();
+      assert.equal(await card.locator(".tl__phase-body").isHidden(), true);
+      assert.equal(await card.locator(".tl__phase-toggle").textContent(), "Mở lại giai đoạn");
+
+      await card.locator(".tl__phase-toggle").click();
+      assert.equal(await card.locator(".tl__phase-body").isVisible(), true);
+      assert.equal(await card.locator(".tl__phase-toggle").textContent(), "Thu gọn giai đoạn");
+    } finally {
+      await close();
+    }
+  });
+
+  test('nút "Mở tất cả giai đoạn" mở hết rồi thu gọn hết', async () => {
     const { page, close } = await open();
     try {
       const btn = page.locator("#expandSteps");
       const open_ = () => page.locator("#lo-trinh .steps[open]").count();
+      const hiddenPhases = () => page.locator("#lo-trinh .tl__phase-body[hidden]").count();
 
       assert.equal(await open_(), 0);
+      assert.equal(await hiddenPhases(), 0);
       await btn.click();
+      assert.equal(await hiddenPhases(), 10);
+      await btn.click();
+      assert.equal(await hiddenPhases(), 0);
       assert.equal(await open_(), 10);
-      await btn.click();
-      assert.equal(await open_(), 0);
     } finally {
       await close();
     }

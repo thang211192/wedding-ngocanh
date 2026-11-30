@@ -6,7 +6,7 @@ dựng rạp làm cỗ tại nhà, hai nhà cùng xóm, bên lương thờ cúng
 Gồm sáu nghi lễ truyền thống, lộ trình chi tiết theo từng tuần, **hướng dẫn cầm tay chỉ việc
 131 bước** cho 10 giai đoạn, **24 kịch bản lời nói** cho người ngại ăn nói,
 kèm một mục đi hết **buổi sang nhà gái đặt vấn đề** từng bước,
-checklist 114 đầu việc, máy tính cỗ, bảng chi phí theo giá quê,
+lộ trình 131 bước kiêm danh sách chuẩn bị, máy tính cỗ, bảng chi phí theo giá quê,
 kịch bản hai ngày cưới, kiêng kỵ và thủ tục pháp lý.
 
 Kèm một **trang phụ riêng** — `an-uong.html` — cho phần ngoài lề nhưng dùng nhiều nhất
@@ -67,7 +67,6 @@ sẽ phải thêm hệ module vào một repo cố tình không có build step c
 | **Nghi lễ** | Dạm ngõ · Ăn hỏi · Xin dâu · Vu quy · Tân hôn · Lại mặt, kèm nét riêng đám cưới quê Nam Định |
 | **Ăn nói** | Ai nói phần nào ở mỗi lễ, bảng xưng hô theo vai vế, **24 kịch bản lời nói** kèm câu mẫu để đọc to lên mà tập, cách gỡ khi bí. Riêng **buổi sang nhà gái đặt vấn đề** có hướng dẫn cả buổi: chuẩn bị, 20 mốc diễn biến, 18 chủ đề nói chuyện, 22 câu hay bị hỏi, 18 tình huống khi buổi đó không theo kịch bản |
 | **Tráp ăn hỏi** | Bộ chọn 3/5/7/9/11 tráp, nội dung từng tráp, cách bàn chuyện lễ đen |
-| **Chuẩn bị** | Checklist 114 đầu việc chia 8 nhóm, có thanh tiến độ |
 | **Chi phí** | Máy tính cỗ + 37 khoản mục, 3 mức, sửa được từng con số |
 | **Ngày cưới** | Kịch bản **hai ngày**: hôm trước dựng rạp, hôm sau rước dâu và cỗ cưới |
 | **Kiêng kỵ** | Nên làm / nên kiêng, và năm câu nên hỏi các cụ trước khi làm |
@@ -120,10 +119,9 @@ lưu dưới khoá `wnc:room`. Không có mạng thì phần 3D báo lỗi nhẹ
 - **Chi tiết từng bước** — mỗi giai đoạn trong lộ trình có một khối bấm để mở, bên trong là
   các bước đánh số kèm ô tích và thanh tiến độ riêng. Phần lời thoại mẫu (“Nói thế nào”) có ở
   các bước nghi lễ: thưa chuyện dạm ngõ, xin cưới, xin dâu, đi mời cỗ.
-- **Hai bảng tiến độ tách nhau.** Chi tiết từng bước trả lời *làm thế nào* (lưu dưới khoá
-  `wnc:steps`); checklist 114 đầu việc trả lời *còn thiếu việc gì* (khoá `wnc:tasks`).
-  Tick bên này không ghi đè bên kia.
-- **Checklist** tick tới đâu lưu tới đó, có tiến độ theo nhóm và tiến độ tổng.
+- **Một lộ trình tiến độ duy nhất.** 131 bước vừa hướng dẫn *làm thế nào*, vừa là danh sách
+  chuẩn bị để biết *còn thiếu việc gì* (lưu dưới khoá `wnc:steps`). Mỗi giai đoạn có thanh
+  tiến độ và nút tích hoặc bỏ tích toàn bộ.
 - **Bảng chi phí** sửa trực tiếp từng khoản, bỏ tick để loại khỏi tổng, tự tính quỹ dự phòng,
   ước tính tiền mừng bù lại và số tiền thực sự cần chuẩn bị. Có biểu đồ cơ cấu chi phí.
 - **Trang ăn uống** (`an-uong.html`) — lọc theo khu vực và theo kiểu (ăn sáng, hẹn hò,

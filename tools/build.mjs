@@ -472,7 +472,6 @@ ${AREAS.slice(0, 5).map((a) => `          <li><a href="#kv-${a.key}">${esc(a.tit
         <h3>Trang lộ trình cưới</h3>
         <ul>
           <li><a href="index.html#lo-trinh">Lộ trình theo tuần</a></li>
-          <li><a href="index.html#chuan-bi">Checklist chuẩn bị</a></li>
           <li><a href="index.html#chi-phi">Máy tính cỗ &amp; chi phí</a></li>
           <li><a href="index.html#ngay-cuoi">Kịch bản hai ngày</a></li>
           <li><a href="index.html">Về trang chính</a></li>
