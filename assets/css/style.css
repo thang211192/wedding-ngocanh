@@ -577,6 +577,10 @@ input:focus-visible, select:focus-visible { border-color: var(--rose); outline: 
 .step__how > li::marker { color: var(--rose); font-weight: 700; }
 .step__how ul { margin: var(--s-2) 0 0; padding-left: 1.1em; display: grid; gap: 4px; }
 .step__how strong { color: var(--ink); }
+.step__photo { margin: var(--s-3) 0; max-width: 420px; }
+.step__photo img { display: block; width: 100%; height: auto; }
+.step__photo figcaption { margin-top: var(--s-2); font-size: .85rem; color: var(--ink-2); }
+#vest-chu-re { scroll-margin-top: 6rem; }
 
 .step__say, .step__done, .step__warn {
   margin: var(--s-3) 0 0; padding: 10px var(--s-3);
