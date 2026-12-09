@@ -186,3 +186,14 @@ Trang không dùng framework hay thư viện JavaScript nào. Font tải từ Go
   Sao chấm theo *độ đáng đi* (ngon, hợp đi hai người, xứng tiền), không phải theo độ nổi tiếng.
 - Quy định về đăng ký kết hôn có thể thay đổi — nên hỏi trực tiếp cán bộ tư pháp – hộ tịch
   ở UBND xã hoặc tra trên `dichvucong.gov.vn` trước khi đi làm thủ tục.
+## Mật khẩu trên Cloudflare Workers
+
+`/thiep-cuoi` và tài nguyên cần để mở thiệp, tải thiệp và tạo ảnh xem trước
+được truy cập công khai. Mở trang quản lý hoặc đường dẫn riêng bằng tài khoản
+`wedding` và mật khẩu đã cấu hình.
+
+Khi chạy thử, đặt `WEDDING_PASSWORD` trong `.dev.vars` rồi chạy
+`npm run prepare:deploy` và `npm run preview`. Khi triển khai, đặt
+`WEDDING_PASSWORD` dưới dạng secret của Worker `wedding-ngocanh` trong
+Cloudflare rồi chạy `npm run deploy` với tài khoản Cloudflare đã đăng nhập.
+Các đường dẫn riêng bị khóa khi Worker chưa được cấp secret.
