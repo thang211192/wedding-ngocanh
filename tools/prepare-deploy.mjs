@@ -2,7 +2,7 @@
 // Personal notes, repository metadata, tests, and tooling are intentionally
 // excluded from the generated _site directory.
 
-import { cp, mkdir, readdir, rm } from "node:fs/promises";
+import { cp, mkdir, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,23 +13,33 @@ if (OUT !== join(ROOT, "_site")) {
   throw new Error(`Refusing to clean unexpected output path: ${OUT}`);
 }
 
-// Every root-level HTML file is a public page. Keeping this automatic prevents
-// newly added pages from being omitted from Cloudflare's _site deployment.
-// HTML files below docs/ or any other subdirectory remain private.
-const publicFiles = (await readdir(ROOT, { withFileTypes: true }))
-  .filter((entry) => entry.isFile() && entry.name.endsWith(".html"))
-  .map((entry) => entry.name)
-  .sort();
-publicFiles.push("robots.txt");
+const publicPaths = [
+  "index.html",
+  "thiep-cuoi.html",
+  "robots.txt",
+  "assets/css/style.css",
+  "assets/css/invitations.css",
+  "assets/css/invitation-atelier.css",
+  "assets/js/app.js",
+  "assets/js/invitations.js",
+  "assets/js/invitation-catalogue.js",
+  "assets/js/invitation-art.js",
+  "assets/fonts",
+  "assets/images/favicon.svg",
+  "assets/images/favicon-180.png",
+  "assets/images/invitations",
+  "assets/images/og/wedding-invitation-v1.jpg",
+];
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 
-for (const file of publicFiles) {
-  await cp(join(ROOT, file), join(OUT, file));
+for (const path of publicPaths) {
+  const destination = join(OUT, path);
+  await mkdir(dirname(destination), { recursive: true });
+  await cp(join(ROOT, path), destination, { recursive: true });
 }
 
-await cp(join(ROOT, "assets"), join(OUT, "assets"), { recursive: true });
 await cp(join(ROOT, "cloudflare", "_headers"), join(OUT, "_headers"));
 
 console.log(`Prepared ${OUT}`);

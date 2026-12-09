@@ -1,5 +1,7 @@
 # Lộ trình cưới · Thắng & Ngọc Anh
 
+Bản triển khai công khai gồm trang chủ với phần giới thiệu, nghi lễ, tráp và kiêng kỵ, cùng trang thiệp mời. Các trang tham khảo bên dưới vẫn nằm trong mã nguồn. Chạy `npm run prepare:deploy` rồi `npm run preview` để xem đúng bản công khai trên máy.
+
 Trang web tĩnh ghi lại toàn bộ lộ trình tiến tới đám cưới theo **phong tục quê Nam Định**:
 dựng rạp làm cỗ tại nhà, hai nhà cùng xóm, bên lương thờ cúng tổ tiên.
 
@@ -186,14 +188,3 @@ Trang không dùng framework hay thư viện JavaScript nào. Font tải từ Go
   Sao chấm theo *độ đáng đi* (ngon, hợp đi hai người, xứng tiền), không phải theo độ nổi tiếng.
 - Quy định về đăng ký kết hôn có thể thay đổi — nên hỏi trực tiếp cán bộ tư pháp – hộ tịch
   ở UBND xã hoặc tra trên `dichvucong.gov.vn` trước khi đi làm thủ tục.
-## Mật khẩu trên Cloudflare Workers
-
-`/thiep-cuoi` và tài nguyên cần để mở thiệp, tải thiệp và tạo ảnh xem trước
-được truy cập công khai. Mở trang quản lý hoặc đường dẫn riêng bằng tài khoản
-`wedding` và mật khẩu đã cấu hình.
-
-Khi chạy thử, đặt `WEDDING_PASSWORD` trong `.dev.vars` rồi chạy
-`npm run prepare:deploy` và `npm run preview`. Khi triển khai, đặt
-`WEDDING_PASSWORD` dưới dạng secret của Worker `wedding-ngocanh` trong
-Cloudflare rồi chạy `npm run deploy` với tài khoản Cloudflare đã đăng nhập.
-Các đường dẫn riêng bị khóa khi Worker chưa được cấp secret.

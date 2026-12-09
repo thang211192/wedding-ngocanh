@@ -186,12 +186,3 @@ describe("cửa 1", () => {
     } finally { await close(); }
   });
 });
-
-describe("liên kết", () => {
-  test("trang chính có đường sang trang phòng cưới", async () => {
-    const { page, close } = await open("/index.html");
-    try {
-      assert.ok(await page.locator('a[href="phong-cuoi.html"]').count() >= 3);
-    } finally { await close(); }
-  });
-});

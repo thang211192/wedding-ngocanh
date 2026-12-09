@@ -393,22 +393,3 @@ describe("trình bày", () => {
     } finally { await close(); }
   });
 });
-
-// ---------------------------------------------------------------------------
-
-describe("liên kết với trang lộ trình cưới", () => {
-  test("index.html không còn thẻ quán và có link sang trang ăn uống", async () => {
-    const { page, errors, close } = await open("/index.html");
-    try {
-      assert.equal(await page.locator(".eat").count(), 0,
-        "nội dung ăn uống phải nằm ở trang riêng");
-
-      const link = 'a[href="an-uong.html"]';
-      assert.ok(await page.locator(`.nav ${link}`).count() > 0, "thiếu link ở nav");
-      assert.ok(await page.locator(`.sheet ${link}`).count() > 0, "thiếu link ở menu mobile");
-      assert.ok(await page.locator(`.footer ${link}`).count() > 0, "thiếu link ở footer");
-      assert.ok(await page.locator(`.hero ${link}`).count() > 0, "thiếu nút ở hero");
-      assert.deepEqual(errors, []);
-    } finally { await close(); }
-  });
-});
