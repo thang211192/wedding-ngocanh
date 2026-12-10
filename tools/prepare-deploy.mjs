@@ -24,6 +24,7 @@ const publicPaths = [
   "assets/js/app.js",
   "assets/fonts",
   "assets/images/wedding",
+  "assets/images/og/wedding-moi.jpg",
   "assets/images/favicon.svg",
   "assets/images/favicon-180.png",
 ];
