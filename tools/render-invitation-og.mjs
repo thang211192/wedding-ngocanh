@@ -1,4 +1,4 @@
-﻿// Render the share image from local assets so its fonts and artwork match the invitation.
+// Render the share image from local assets so its fonts and artwork match the invitation.
 // Run locally with node tools/render-invitation-og.mjs and commit the JPEG.
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +28,7 @@ try {
       <div>
         <p>Thiệp mời cưới</p>
         <h1>Văn Thắng <span>&amp;</span> Ngọc Anh</h1>
-        <time datetime="2027-01-01">01 · 01 · 2027</time>
+        <time datetime="2027-01-02">02 · 01 · 2027</time>
       </div>
       <img alt="" src="/assets/images/wedding/chibi-couple.webp">
     </main>

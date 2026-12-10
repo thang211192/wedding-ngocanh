@@ -28,12 +28,13 @@ async function open() {
   return { page, errors, close: () => ctx.close() };
 }
 
-test("hiển thị đúng hai ngày đã chốt", async () => {
+test("hiển thị đúng các ngày đã chốt", async () => {
   const { page, errors, close } = await open();
   try {
-    assert.equal(await page.locator("#weddingDate").inputValue(), "2027-01-01");
+    assert.equal(await page.locator("#weddingDate").inputValue(), "2027-01-02");
     assert.ok((await page.locator("body").textContent()).includes("28/11/2026"));
     assert.ok((await page.locator("body").textContent()).includes("01/01/2027"));
+    assert.ok((await page.locator("body").textContent()).includes("02/01/2027"));
     assert.deepEqual(errors, []);
   } finally {
     await close();

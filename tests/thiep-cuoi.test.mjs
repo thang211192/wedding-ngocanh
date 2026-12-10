@@ -47,11 +47,11 @@ for (const [name, options] of [
       const sheet = await page.locator('#loi-moi').boundingBox();
       assert(sheet.width <= 640);
       assert(Math.abs(sheet.x * 2 + sheet.width - (await page.evaluate(() => innerWidth))) < 2);
-      assert.equal(await page.locator('.wedding-calendar time').getAttribute('datetime'), '2027-01-01');
+      assert.equal(await page.locator('.wedding-calendar .wedding-day').getAttribute('datetime'), '2027-01-02');
       assert.equal(await page.locator('.wedding-calendar tbody td').count(), 35);
       const calendar = await page.request.get(await page.locator('.calendar-link').evaluate(link => link.href));
       assert.equal(calendar.status(), 200);
-      assert.match(await calendar.text(), /DTSTART;VALUE=DATE:20270101\r?\nDTEND;VALUE=DATE:20270102/);
+      assert.match(await calendar.text(), /DTSTART;VALUE=DATE:20270102\r?\nDTEND;VALUE=DATE:20270103/);
       const map = page.locator('iframe[title="Bản đồ địa điểm cưới"]');
       await map.scrollIntoViewIfNeeded();
       assert.match(await map.getAttribute('src'), /^https:\/\/www\.google\.com\/maps\/embed\?pb=/);
