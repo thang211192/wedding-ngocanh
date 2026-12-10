@@ -49,7 +49,7 @@ test("trang chủ chỉ còn bốn khối và menu chỉ dẫn tới thiệp m�
     for (const menu of [".nav", "#menuSheet"]) {
       const links = page.locator(menu + " a");
       assert.deepEqual(await links.allTextContents(), ["Thiệp mời"]);
-      assert.equal(await links.getAttribute("href"), "thiep-cuoi.html");
+      assert.equal(await links.getAttribute("href"), "/moi");
     }
 
     const missingAnchors = await page.locator('a[href^="#"]').evaluateAll(links =>

@@ -17,6 +17,7 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
   ".jpg": "image/jpeg",
+  ".webp": "image/webp",
 };
 
 /** Mở server trên cổng ngẫu nhiên, trả về { origin, close }. */
@@ -25,7 +26,7 @@ export async function startServer() {
     const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
     // Chặn đi ngược ra ngoài thư mục repo.
     const rel = normalize(path).replace(/^([/\\])+/, "");
-    const file = join(ROOT, rel === "" ? "index.html" : rel);
+    const file = join(ROOT, rel === "" ? "index.html" : rel === "moi" ? "moi.html" : rel);
     if (!file.startsWith(ROOT)) {
       res.writeHead(403).end("forbidden");
       return;

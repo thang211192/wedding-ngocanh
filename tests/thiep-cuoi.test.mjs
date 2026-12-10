@@ -1,184 +1,125 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { chromium, devices } from 'playwright';
 import { startServer } from './server.mjs';
+
 let server, browser;
-before(async () => { server = await startServer(); browser = await chromium.launch(); });
-after(async () => { await browser?.close(); await server?.close(); });
-async function open(options = {}) {
-  const ctx = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'], ...options });
-  const page = await ctx.newPage();
-  await page.goto(server.origin + '/thiep-cuoi.html');
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('#heroCanvas');
-    return canvas.getContext('2d').getImageData(0, 0, 1, 1).data[3] > 0;
+before(async () => {
+  server = await startServer();
+  browser = await chromium.launch();
+});
+after(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+for (const [name, options] of [
+  ['desktop', { viewport: { width: 1440, height: 900 } }],
+  ['mobile', devices['iPhone 13']],
+  ['small mobile', { viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' }],
+]) {
+  test('fixed invitation works on ' + name, async () => {
+    const page = await browser.newPage(options);
+    await page.route("https://www.google.com/maps/embed?**", route => route.fulfill({ body: "Map" }));
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => {
+      if (response.status() >= 400) errors.push(response.url());
+    });
+    try {
+      assert.equal((await page.goto(server.origin + '/moi?groom=Ignored#legacy')).status(), 200);
+      assert.match(await page.locator('h1').innerText(), /Văn Thắng\s*&\s*Ngọc Anh/);
+      assert.equal(await page.locator('form, #studio, #templates, textarea').count(), 0);
+      assert.equal(await page.locator('#bia-thiep').isVisible(), true);
+      assert.equal(await page.locator('#loi-moi').isVisible(), false);
+      await page.getByRole('link', { name: 'Mở thiệp' }).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL('**/moi?groom=Ignored#loi-moi');
+      assert.equal(await page.locator('#bia-thiep').isVisible(), false);
+      assert.equal(await page.locator('#loi-moi').isVisible(), true);
+      assert.equal(await page.locator('#invitation-title').evaluate(node => node === document.activeElement), true);
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      const art = page.locator('.invitation-art img');
+      assert.equal(await art.isVisible(), true);
+      await art.evaluate(image => image.decode());
+      assert.equal(await art.evaluate(image => image.naturalWidth), 1000);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), await page.evaluate(() => innerWidth));
+      const sheet = await page.locator('#loi-moi').boundingBox();
+      assert(sheet.width <= 640);
+      assert(Math.abs(sheet.x * 2 + sheet.width - (await page.evaluate(() => innerWidth))) < 2);
+      assert.equal(await page.locator('.wedding-calendar time').getAttribute('datetime'), '2027-01-01');
+      assert.equal(await page.locator('.wedding-calendar tbody td').count(), 35);
+      const calendar = await page.request.get(await page.locator('.calendar-link').evaluate(link => link.href));
+      assert.equal(calendar.status(), 200);
+      assert.match(await calendar.text(), /DTSTART;VALUE=DATE:20270101\r?\nDTEND;VALUE=DATE:20270102/);
+      const map = page.locator('iframe[title="Bản đồ địa điểm cưới"]');
+      await map.scrollIntoViewIfNeeded();
+      assert.match(await map.getAttribute('src'), /^https:\/\/www\.google\.com\/maps\/embed\?pb=/);
+      const bounds = await map.boundingBox();
+      assert(bounds.width <= (await page.evaluate(() => innerWidth)));
+      assert(Math.abs(bounds.width / bounds.height - 4 / 3) < 0.02);
+      const directions = page.getByRole('link', { name: 'Xem đường đi' });
+      assert.equal(new URL(await directions.getAttribute('href')).searchParams.get('destination'), '20.261139,106.239500');
+      await page.goBack();
+      await page.waitForFunction(() => document.querySelector('#loi-moi').hidden);
+      assert.equal(await page.locator('#bia-thiep').isVisible(), true);
+      await page.goForward();
+      await page.waitForFunction(() => document.querySelector('#bia-thiep').hidden);
+      await page.reload();
+      assert.equal(await page.locator('#loi-moi').isVisible(), true);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
   });
-  return { ctx, page };
 }
-async function fill(page) {
-  await page.locator('#date').fill('2026-12-20');
-  await page.locator('#time').fill('11:00');
-  await page.locator('#venue').fill('Tư gia nhà trai');
-  await page.locator('#address').fill('Địa chỉ thử nghiệm, Nam Định');
-  await page.locator('#guest').fill('Minh và gia đình');
-}
-test('40 mẫu khác nhau; lọc, chọn mẫu và giao diện điện thoại hoạt động', async () => {
-  const { ctx, page } = await open();
+
+test('old invitation link leads to the short link', async () => {
+  const page = await browser.newPage();
   try {
-    assert.equal(await page.locator('.template').count(), 40);
-    const images = await page.locator('.template canvas').evaluateAll(xs => xs.map(c => c.toDataURL()));
-    assert.equal(new Set(images).size, 40);
-    assert.equal(await page.locator('.template-badge').count(), 24);
-    for (const [filter, count] of [['formal', 14], ['minimal', 13], ['romantic', 13], ['new', 24], ['all', 40]]) {
-      await page.locator(`[data-filter="${filter}"]`).click();
-      assert.equal(await page.locator('.template:visible').count(), count);
+    await page.goto(server.origin + '/thiep-cuoi.html?v=old#moi=old');
+    await page.waitForURL('**/moi');
+    assert.equal(await page.locator('h1').count(), 1);
+  } finally {
+    await page.close();
+  }
+});
+
+test('wedding album loads real photos and wraps when using buttons or arrow keys', async () => {
+  for (const [viewport, deviceScaleFactor, quality] of [
+    [{ width: 1440, height: 900 }, 1, 'standard'],
+    [{ width: 390, height: 844 }, 4, 'high'],
+  ]) {
+    const page = await browser.newPage({ viewport, deviceScaleFactor, reducedMotion: 'reduce' });
+    try {
+      await page.route('https://www.google.com/maps/embed?**', route => route.fulfill({ body: 'Map' }));
+      await page.goto(server.origin + '/moi');
+      assert.equal(await page.locator('.photos').isVisible(), false);
+      await page.getByRole('link', { name: 'Mở thiệp' }).click();
+      assert.equal(await page.locator('.photos').isVisible(), true);
+      const current = page.locator('.slides [data-position=active] img');
+      const verifySlide = async number => {
+        await current.scrollIntoViewIfNeeded();
+        const src = await current.evaluate(async image => {
+          await image.decode();
+          return image.currentSrc;
+        });
+        assert(src.endsWith('/album-0' + number + '-' + quality + '.webp'));
+        assert.equal(await page.locator('.slide-controls output').textContent(), number + ' / 3');
+      };
+      await verifySlide(1);
+      assert.equal(await page.locator('.slides li:visible').count(), 3);
+      const stage = await page.locator('.slides').boundingBox();
+      const photo = await current.boundingBox();
+      assert(Math.abs(stage.height - photo.height) < 1);
+      await page.getByRole('button', { name: 'Ảnh trước' }).click();
+      await verifySlide(3);
+      await page.keyboard.press('ArrowRight');
+      await verifySlide(1);
+      await page.getByRole('button', { name: 'Ảnh tiếp theo' }).click();
+      await verifySlide(2);
+    } finally {
+      await page.close();
     }
-    for (const width of [1280, 768, 375]) {
-      await page.setViewportSize({ width, height: 900 });
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    }
-    await page.locator('.template-visual').nth(15).click();
-    assert.equal(await page.locator('#previewName').textContent(), 'Dấu ấn xanh rêu');
-    await page.keyboard.press('Escape');
-    assert.equal(await page.locator('#previewDialog').isVisible(), false);
-  } finally { await ctx.close(); }
-});
-test('không gửi thiệp thiếu thông tin; lưu dữ liệu và sao chép đúng lời mời', async () => {
-  const { ctx, page } = await open();
-  try {
-    await page.locator('.template-visual').first().click();
-    await page.locator('#copyMessage').click();
-    assert.match(await page.locator('#previewStatus').textContent(), /Vui lòng điền/);
-    await page.locator('#editDetails').click();
-    await fill(page);
-    await page.selectOption('#tone', 'friends');
-    await page.reload();
-    assert.equal(await page.locator('#guest').inputValue(), 'Minh và gia đình');
-    assert.equal(await page.locator('#tone').inputValue(), 'friends');
-    await page.locator('.template-visual').first().click();
-    await page.locator('#copyMessage').click();
-    await page.waitForFunction(() => document.querySelector('#previewStatus').textContent.includes('Đã sao chép'));
-    const text = await page.evaluate(() => navigator.clipboard.readText());
-    assert.match(text, /Văn Thắng & Ngọc Anh/);
-    assert.match(text, /Minh và gia đình ơi/);
-    assert.match(text, /11:00/);
-    assert.match(text, /20\/12\/2026/);
-    assert.equal(text.includes('[Ngày tổ chức]'), false);
-  } finally { await ctx.close(); }
-});
-test('liên kết mở được thiệp riêng ở trình duyệt khác; tải được PNG 1500 × 2000', async () => {
-  const { ctx, page } = await open();
-  const recipient = await browser.newContext();
-  try {
-    await fill(page);
-    await page.locator('.template-visual').nth(39).click();
-    await page.locator('#copyInviteLink').click();
-    await page.waitForFunction(() => document.querySelector('#previewStatus').textContent.includes('Đã sao chép'));
-    const url = await page.evaluate(() => navigator.clipboard.readText());
-    assert.equal(new URL(url).searchParams.get('v'), 'og1');
-    const guest = await recipient.newPage();
-    await guest.setViewportSize({ width: 390, height: 844 });
-    await guest.goto(url);
-    assert.equal(await guest.locator('#guestView').isVisible(), true);
-    assert.equal(await guest.locator('#studio').isVisible(), false);
-    assert.equal(await guest.locator('#studio, #previewDialog, .site-header, .site-footer').count(), 0);
-    assert.equal(await guest.locator('a[href="thiep-cuoi.html"], a[href="index.html"]').count(), 0);
-    assert.equal(await guest.locator('#guestCover').isVisible(), true);
-    assert.equal(await guest.locator('#guestReveal').isVisible(), false);
-    assert.match(await guest.locator('#coverGuest').textContent(), /Minh và gia đình/);
-    await guest.locator('#openGuestInvite').click();
-    assert.equal(await guest.locator('#guestCover').isVisible(), false);
-    assert.equal(await guest.locator('#guestReveal').isVisible(), true);
-    assert.equal(await guest.getByText('Xem bộ sưu tập thiệp', { exact: false }).count(), 0);
-    assert.equal(await guest.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    assert.match(await guest.locator('#guestText').textContent(), /Minh và gia đình/);
-    await guest.waitForFunction(() => document.querySelector('#guestCanvas').getContext('2d').getImageData(0, 0, 1, 1).data[3] > 0);
-    const guestAssets = await guest.evaluate(() => performance.getEntriesByType('resource').filter(x => /images\/invitations\/.*-v2.webp/.test(x.name)).map(x => x.name));
-    assert.equal(new Set(guestAssets).size, 1);
-    assert.match(await guest.locator('#guestMap').getAttribute('href'), /^https:\/\/www.google.com\/maps\/search/);
-    const download = await Promise.all([page.waitForEvent('download'), page.locator('#downloadInvite').click()]).then(x => x[0]);
-    assert.equal(download.suggestedFilename(), 'thiep-cuoi-sakura-loi-uoc.png');
-    const stream = await download.createReadStream();
-    const chunks = []; for await (const chunk of stream) chunks.push(chunk);
-    const bytes = Buffer.concat(chunks);
-    assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
-    assert.equal(bytes.readUInt32BE(16), 1500);
-    assert.equal(bytes.readUInt32BE(20), 2000);
-  } finally { await recipient.close(); await ctx.close(); }
-});
-test('liên kết lỗi, nội dung HTML và trình duyệt chặn lưu không làm hỏng trang', async () => {
-  const { ctx, page } = await open();
-  try {
-    const errors = []; page.on('pageerror', e => errors.push(e.message));
-    await page.goto(server.origin + '/thiep-cuoi.html#moi=%7Bbroken');
-    assert.equal(await page.locator('#studio').isVisible(), true);
-    await page.evaluate(() => Object.defineProperty(Storage.prototype, 'setItem', { value() { throw Error('blocked'); } }));
-    await page.locator('#guest').fill('<img src=x onerror=alert(1)>');
-    assert.match(await page.locator('#saveStatus').textContent(), /chưa cho lưu/);
-    assert.equal(await page.locator('img[src=x]').count(), 0);
-    assert.deepEqual(errors, []);
-  } finally { await ctx.close(); }
-});
-
-test('font viết tay có tiếng Việt và 14 nền minh họa tải đủ trước khi xuất thiệp', async () => {
-  const { ctx, page } = await open();
-  try {
-    assert.equal(await page.evaluate(() => document.fonts.check('400 40px "Great Vibes"', 'Văn Thắng Ngọc Anh')), true);
-    const assets = await page.evaluate(() => performance.getEntriesByType('resource').filter(x => /images\/invitations\/.*-v2.webp/.test(x.name)).map(x => x.name));
-    assert.equal(new Set(assets).size, 14);
-    await page.locator('.template-visual').nth(4).click();
-    const popupPromise = page.waitForEvent('popup');
-    await page.locator('#previewGuest').click();
-    const recipient = await popupPromise;
-    await recipient.waitForLoadState();
-    assert.equal(await recipient.locator('#guestCover').isVisible(), true);
-  } finally { await ctx.close(); }
-});
-
-test('tìm kiếm không dấu, theo số mẫu và kết hợp chủ đề không làm mất mẫu cũ', async () => {
-  const { ctx, page } = await open();
-  try {
-    await page.locator('#templateSearch').fill('tu dang');
-    assert.equal(await page.locator('.template:visible').count(), 3);
-    await page.locator('#templateSearch').fill('Tử đằng');
-    assert.equal(await page.locator('.template:visible').count(), 3);
-    await page.locator('#templateSearch').fill('40');
-    assert.equal(await page.locator('.template:visible').count(), 1);
-    assert.equal(await page.locator('.template:visible h3').textContent(), 'Sakura lời ước');
-    await page.locator('#templateSearch').fill('');
-    await page.selectOption('#templateTheme', 'orchid');
-    assert.equal(await page.locator('.template:visible').count(), 3);
-    await page.locator('[data-filter="formal"]').click();
-    assert.equal(await page.locator('.template:visible').count(), 1);
-    await page.locator('#templateSearch').fill('không có mẫu này');
-    assert.equal(await page.locator('#templateEmpty').isVisible(), true);
-    await page.locator('#resetTemplateFilters').click();
-    assert.equal(await page.locator('.template:visible').count(), 40);
-    await page.locator('#showNewTemplates').click();
-    assert.equal(await page.locator('.template:visible').count(), 24);
-    await page.locator('.template-visual:visible').last().click();
-    assert.equal(await page.locator('#previewTitle').textContent(), 'MẪU 40 / 40');
-    assert.equal(await page.locator('#previewName').textContent(), 'Sakura lời ước');
-  } finally { await ctx.close(); }
-});
-
-test('ảnh đại diện Open Graph đọc được khi không chạy JavaScript', async () => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false, userAgent: 'facebookexternalhit/1.1' });
-  try {
-    const page = await ctx.newPage();
-    const response = await page.goto(server.origin + '/thiep-cuoi.html?v=og1');
-    assert.equal(response.status(), 200);
-    assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), 'Thiệp mời cưới · Văn Thắng & Ngọc Anh');
-    assert.equal(await page.locator('meta[property="og:image:width"]').getAttribute('content'), '1200');
-    assert.equal(await page.locator('meta[property="og:image:height"]').getAttribute('content'), '630');
-    assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
-    const imageURL = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'));
-    assert.equal(imageURL.protocol, 'https:');
-    assert.equal(imageURL.hostname, 'wedding-ngocanh.thang211192.workers.dev');
-    const imageResponse = await page.goto(server.origin + imageURL.pathname);
-    assert.equal(imageResponse.status(), 200);
-    assert.match(imageResponse.headers()['content-type'], /image\/jpeg/);
-    const dimensions = await page.locator('img').evaluate(img => ({ width: img.naturalWidth, height: img.naturalHeight }));
-    assert.deepEqual(dimensions, { width: 1200, height: 630 });
-  } finally { await ctx.close(); }
+  }
 });

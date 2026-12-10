@@ -16,19 +16,16 @@ if (OUT !== join(ROOT, "_site")) {
 const publicPaths = [
   "index.html",
   "thiep-cuoi.html",
+  "moi.html",
   "robots.txt",
   "assets/css/style.css",
-  "assets/css/invitations.css",
-  "assets/css/invitation-atelier.css",
+  "assets/css/wedding.css",
+  "assets/js/wedding.js",
   "assets/js/app.js",
-  "assets/js/invitations.js",
-  "assets/js/invitation-catalogue.js",
-  "assets/js/invitation-art.js",
   "assets/fonts",
+  "assets/images/wedding",
   "assets/images/favicon.svg",
   "assets/images/favicon-180.png",
-  "assets/images/invitations",
-  "assets/images/og/wedding-invitation-v1.jpg",
 ];
 
 await rm(OUT, { recursive: true, force: true });
@@ -40,6 +37,8 @@ for (const path of publicPaths) {
   await cp(join(ROOT, path), destination, { recursive: true });
 }
 
-await cp(join(ROOT, "cloudflare", "_headers"), join(OUT, "_headers"));
+for (const config of ["_headers", "_redirects"]) {
+  await cp(join(ROOT, "cloudflare", config), join(OUT, config));
+}
 
 console.log(`Prepared ${OUT}`);

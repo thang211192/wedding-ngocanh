@@ -1,0 +1,223 @@
+@font-face {
+  font-family: Be Vietnam Pro;
+  src: url("../fonts/be-vietnam-pro-400.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Playfair Display;
+  src: url("../fonts/playfair-display-500.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Great Vibes;
+  src: url("../fonts/great-vibes-400.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --wine: #671424;
+  --rose: #92283d;
+  --paper: #fff4e6;
+  --gold: #d8ac71;
+  --ink: #421a21;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); text-align: center; font: 1rem/1.7 "Be Vietnam Pro", sans-serif; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 500; line-height: 1.2; }
+h2 { font-size: clamp(2rem, 6vw, 3.4rem); }
+a:focus-visible, button:focus-visible { outline: 3px solid #b37a33; outline-offset: 5px; }
+
+.cover {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(1rem, 5vw, 4rem);
+  background: radial-gradient(ellipse at 50% 12%, var(--rose), var(--wine) 64%, #430c17);
+}
+
+.cover-card {
+  width: min(100%, 49rem);
+  padding: clamp(2rem, 8vw, 5rem) clamp(1rem, 6vw, 3rem);
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--gold);
+  outline-offset: -8px;
+  border-radius: 13rem 13rem .5rem .5rem / 4.5rem 4.5rem .5rem .5rem;
+  background: radial-gradient(ellipse at top, #fffaf1, #f9e5cb);
+  box-shadow: 0 1.6rem 3rem #35081270;
+}
+
+.seal {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  margin: 0 auto 1.4rem;
+  border: 3px double var(--gold);
+  border-radius: 50%;
+  background: var(--wine);
+  color: #ffe0ad;
+  font: 2.3rem/1 Georgia, serif;
+}
+
+.label { color: var(--wine); font-size: .75rem; letter-spacing: .19em; text-transform: uppercase; }
+.cover h1 { margin: 1rem 0; color: var(--wine); font-size: clamp(2.15rem, 7vw, 5.2rem); }
+.cover h1 span { display: block; font: .82em/1.1 "Great Vibes", Georgia, serif; color: var(--rose); }
+.cover-message { max-width: 32ch; margin: 1.2rem auto 1.5rem; }
+.button, .slide-controls button {
+  display: inline-grid;
+  place-content: center;
+  min-height: 44px;
+  border: 1px solid var(--wine);
+  border-radius: 3rem;
+  background: var(--wine);
+  color: white;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button { display: inline-flex; align-items: center; gap: .8rem; padding: .6rem 1.25rem; }
+.button:hover, .slide-controls button:hover { background: var(--rose); }
+
+/* Opened invitation is a single centered sheet at every viewport width. */
+body { background: #19181c; }
+#loi-moi, footer {
+  width: min(100%, 40rem);
+  margin-inline: auto;
+  color: #fff0df;
+  background: #49231c;
+}
+#loi-moi { box-shadow: 0 0 3rem #110a0a80; }
+#loi-moi a { color: #ffedce; }
+#loi-moi section { padding: 2.75rem clamp(1.2rem, 5vw, 3.25rem); }
+#loi-moi .invitation {
+  padding-top: 2rem;
+  padding-bottom: 1.5rem;
+  background-image: radial-gradient(ellipse at 50% 45%, #a85135 0, #703323 37%, transparent 72%);
+}
+.invitation h2 {
+  font-size: clamp(1.75rem, 5.3vw, 2.55rem);
+  color: #fff0d8;
+}
+.invitation h2 span { font-family: "Great Vibes", Georgia, serif; color: #ffd395; }
+.invitation h2:focus { outline: none; }
+.invitation-art {
+  width: min(100%, 26rem);
+  margin: 2rem auto 0;
+  position: relative;
+  isolation: isolate;
+}
+.invitation-art::before {
+  content: "囍";
+  position: absolute;
+  inset: 3% 0 auto;
+  z-index: -1;
+  color: #d95e4794;
+  font: clamp(11rem, 40vw, 23rem)/1 Georgia, serif;
+  transform: rotate(-12deg);
+}
+.invitation-art img { display: block; width: 100%; height: auto; }
+.invitation-flourish { color: #ffd69f; font-size: 1.1rem; margin-top: 1.4rem; }
+.invitation-flourish span { margin-inline: .5rem; font-size: 2.4rem; vertical-align: middle; }
+
+.section-title {
+  margin-bottom: 1.6rem;
+  font-size: clamp(1.65rem, 5.4vw, 2.35rem);
+  color: #ffe7be;
+}
+.section-title::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 1px;
+  margin: .65rem auto 0;
+  background: #ca936b;
+}
+.ceremony, .event, .venue, .photos { border-top: 1px solid #be8b554c; }
+.ceremony > p, .event > p { max-width: 34ch; margin-inline: auto; }
+.couple-names { margin: 1.6rem 0; font: clamp(1.85rem, 6vw, 2.6rem)/1.25 "Playfair Display", Georgia, serif; }
+.couple-names > span { color: #ffd69f; font-family: "Great Vibes", Georgia, serif; }
+.couple-names p span { display: block; margin: .25rem 0; font: .74rem/1.4 "Be Vietnam Pro", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+
+.event-date { display: flex; justify-content: center; align-items: center; gap: clamp(.65rem, 4vw, 1.5rem); }
+.event-date strong { font: clamp(3rem, 12vw, 5rem)/1 "Playfair Display", Georgia, serif; }
+.event-date span { border-block: 1px solid #ca936b; padding: .25rem 0; }
+.event-year { font: 1.6rem/1.4 "Playfair Display", Georgia, serif; margin: .3rem auto .9rem; }
+.wedding-calendar {
+  width: min(100%, 21rem);
+  margin: 1.7rem auto .9rem;
+  border: 1px solid #ca936b;
+  border-radius: .5rem;
+  padding: .35rem;
+  font-size: .83rem;
+}
+.wedding-calendar caption { padding-bottom: .45rem; color: #ffdfae; }
+.wedding-calendar td { height: 2rem; width: calc(100% / 7); }
+.wedding-day { display: inline-grid; place-items: center; width: 1.8rem; aspect-ratio: 1; border-radius: 50%; background: #ffd89f; color: #49231c; font-weight: bold; }
+.calendar-link { text-underline-offset: .25em; }
+
+.event-map { width: min(100%, 27rem); margin-inline: auto; }
+.event-map iframe { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border: 0; border-radius: .6rem; }
+#loi-moi .map-link { margin-top: 1rem; background: #ffdfae; color: #49231c; border-color: transparent; }
+#loi-moi .map-link:hover { background: #ffeacc; }
+#loi-moi .photos { padding: 1rem 0 1.15rem; overflow: hidden; }
+.photos .section-title { margin: 0 .75rem .85rem; }
+.slideshow { position: relative; padding-bottom: 1.7rem; }
+.slides {
+  --photo-width: min(68vw, 21rem);
+  list-style: none;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  width: 100%;
+  height: calc(var(--photo-width) * 1.5);
+  margin: 0;
+  padding: 0;
+  perspective: 52rem;
+}
+.slides li {
+  grid-area: 1 / 1;
+  width: var(--photo-width);
+  transform: translateX(var(--offset, 0)) rotateY(var(--angle, 0deg)) scale(var(--scale, 1));
+  filter: brightness(var(--brightness, 1));
+}
+.slides [data-position="active"] { z-index: 2; }
+.slides [data-position="previous"], .slides [data-position="next"] {
+  --scale: .79;
+  --brightness: .7;
+}
+.slides [data-position="previous"] { --offset: -52%; --angle: 34deg; }
+.slides [data-position="next"] { --offset: 52%; --angle: -34deg; }
+.slides img { display: block; width: 100%; height: auto; border-radius: .75rem; }
+.slide-controls { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.slide-controls button {
+  position: absolute;
+  top: calc((100% - 1.7rem) / 2);
+  width: 44px;
+  padding: 0;
+  transform: translateY(-50%);
+  background: #29140ee0;
+  border-color: #ffdfae8c;
+  pointer-events: auto;
+}
+.slide-controls button:hover { background: #671424; }
+.slide-controls [data-slide-step="-1"] { left: max(.5rem, calc(50% - 14rem)); }
+.slide-controls [data-slide-step="1"] { right: max(.5rem, calc(50% - 14rem)); }
+.slide-controls output { position: absolute; inset: auto 0 0; color: #ffe7be; font-size: .88rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .slides li { transition: transform .32s ease, filter .32s ease; }
+}
+
+footer { border-top: 1px solid #be8b554c; padding: 2.5rem 1.2rem; }
+footer span { color: #ffdfae; font-size: 2rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
