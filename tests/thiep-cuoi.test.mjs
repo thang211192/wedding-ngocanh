@@ -104,8 +104,8 @@ test('wedding album loads real photos and wraps when using buttons or arrow keys
           await image.decode();
           return image.currentSrc;
         });
-        assert(src.endsWith('/album-0' + number + '-' + quality + '.webp'));
-        assert.equal(await page.locator('.slide-controls output').textContent(), number + ' / 3');
+        assert(src.endsWith('/slide-0' + number + '-' + quality + '.webp'));
+        assert.equal(await page.locator('.slide-controls output').textContent(), number + ' / 5');
       };
       await verifySlide(1);
       assert.equal(await page.locator('.slides li:visible').count(), 3);
@@ -113,7 +113,7 @@ test('wedding album loads real photos and wraps when using buttons or arrow keys
       const photo = await current.boundingBox();
       assert(Math.abs(stage.height - photo.height) < 1);
       await page.getByRole('button', { name: 'Ảnh trước' }).click();
-      await verifySlide(3);
+      await verifySlide(5);
       await page.keyboard.press('ArrowRight');
       await verifySlide(1);
       await page.getByRole('button', { name: 'Ảnh tiếp theo' }).click();
@@ -121,5 +121,41 @@ test('wedding album loads real photos and wraps when using buttons or arrow keys
     } finally {
       await page.close();
     }
+  }
+});
+
+test('wedding album handles horizontal touch swipes and allows vertical scrolling', async () => {
+  const page = await browser.newPage({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
+  try {
+    await page.route('https://www.google.com/maps/embed?**', route => route.fulfill({ body: 'Map' }));
+    await page.goto(server.origin + '/moi#loi-moi');
+    const stage = page.locator('.slides');
+    await stage.scrollIntoViewIfNeeded();
+    const bounds = await stage.boundingBox();
+    const session = await page.context().newCDPSession(page);
+    const swipe = async (dx, dy) => {
+      const x = Math.round(bounds.x + bounds.width / 2);
+      const y = Math.round(bounds.y + bounds.height / 2);
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (const fraction of [0.25, 0.5, 0.75, 1]) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: x + dx * fraction, y: y + dy * fraction }],
+        });
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+
+    const position = page.locator('.slide-controls output');
+    await swipe(100, 0);
+    assert.equal(await position.textContent(), '5 / 5');
+    await swipe(-100, 0);
+    assert.equal(await position.textContent(), '1 / 5');
+    const scrollBefore = await page.evaluate(() => scrollY);
+    await swipe(0, -120);
+    await page.waitForFunction(initialScroll => scrollY > initialScroll, scrollBefore);
+    assert.equal(await position.textContent(), '1 / 5');
+  } finally {
+    await page.close();
   }
 });

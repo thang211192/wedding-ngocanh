@@ -22,7 +22,8 @@ window.addEventListener('hashchange', updateInvitation);
 updateInvitation();
 
 const photos = document.querySelector('.photos');
-const slides = [...photos.querySelectorAll('.slides > li')];
+const stage = photos.querySelector('.slides');
+const slides = [...stage.children];
 const controls = photos.querySelector('.slide-controls');
 const position = controls.querySelector('output');
 
@@ -49,6 +50,27 @@ if (slides.length) {
   showSlide(0);
   if (slides.length > 1) {
     controls.hidden = false;
+    let swipeStart;
+    stage.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.pointerType === 'mouse') return;
+
+      swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      stage.setPointerCapture(event.pointerId);
+    });
+    stage.addEventListener('pointerup', event => {
+      if (swipeStart?.id !== event.pointerId) return;
+
+      const horizontal = event.clientX - swipeStart.x;
+      const vertical = event.clientY - swipeStart.y;
+      swipeStart = undefined;
+      if (Math.abs(horizontal) >= 40 && Math.abs(horizontal) > Math.abs(vertical) * 1.5) {
+        showSlide(active + (horizontal < 0 ? 1 : -1));
+      }
+    });
+    stage.addEventListener('lostpointercapture', event => {
+      if (swipeStart?.id === event.pointerId) swipeStart = undefined;
+    });
+
     controls.addEventListener('click', event => {
       const button = event.target.closest('button[data-slide-step]');
       if (button) showSlide(active + Number(button.dataset.slideStep));

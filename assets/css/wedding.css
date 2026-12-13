@@ -171,6 +171,7 @@ body { background: #19181c; }
 .slideshow { position: relative; padding-bottom: 1.7rem; }
 .slides {
   --photo-width: min(68vw, 21rem);
+  touch-action: pan-y pinch-zoom;
   list-style: none;
   display: grid;
   justify-items: center;
