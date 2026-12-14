@@ -31,7 +31,7 @@ if (slides.length) {
   photos.hidden = false;
   let active = 0;
 
-  function showSlide(index) {
+  function showSlide(index, announce = true) {
     active = (index + slides.length) % slides.length;
     const previous = (active - 1 + slides.length) % slides.length;
     const next = (active + 1) % slides.length;
@@ -44,41 +44,73 @@ if (slides.length) {
       slide.dataset.position = placement;
       slide.setAttribute('aria-hidden', String(offset !== active));
     });
+    position.setAttribute('aria-live', announce ? 'polite' : 'off');
     position.textContent = (active + 1) + ' / ' + slides.length;
   }
 
   showSlide(0);
   if (slides.length > 1) {
     controls.hidden = false;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let albumVisible = false;
+    let autoplayTimer;
     let swipeStart;
-    stage.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.pointerType === 'mouse') return;
 
-      swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
-      stage.setPointerCapture(event.pointerId);
-    });
-    stage.addEventListener('pointerup', event => {
-      if (swipeStart?.id !== event.pointerId) return;
+    function scheduleAutoplay() {
+      clearTimeout(autoplayTimer);
+      if (!albumVisible || invitation.hidden || document.hidden || reducedMotion.matches || swipeStart) return;
 
-      const horizontal = event.clientX - swipeStart.x;
-      const vertical = event.clientY - swipeStart.y;
+      autoplayTimer = setTimeout(() => {
+        if (invitation.hidden || document.hidden) return;
+        showSlide(active + 1, false);
+        scheduleAutoplay();
+      }, 3000);
+    }
+
+    function moveSlide(step) {
+      showSlide(active + step);
+      scheduleAutoplay();
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      albumVisible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+      scheduleAutoplay();
+    }, { threshold: 0.25 });
+    observer.observe(stage);
+    document.addEventListener('visibilitychange', scheduleAutoplay);
+    reducedMotion.addEventListener('change', scheduleAutoplay);
+
+    stage.addEventListener('touchstart', event => {
+      swipeStart = event.touches.length === 1 ? event.touches[0] : undefined;
+      scheduleAutoplay();
+    }, { passive: true });
+    stage.addEventListener('touchend', event => {
+      if (!swipeStart) return;
+      const touch = Array.from(event.changedTouches).find(item => item.identifier === swipeStart.identifier);
+      if (!touch) return;
+
+      const horizontal = touch.clientX - swipeStart.clientX;
+      const vertical = touch.clientY - swipeStart.clientY;
       swipeStart = undefined;
       if (Math.abs(horizontal) >= 40 && Math.abs(horizontal) > Math.abs(vertical) * 1.5) {
-        showSlide(active + (horizontal < 0 ? 1 : -1));
+        moveSlide(horizontal < 0 ? 1 : -1);
+      } else {
+        scheduleAutoplay();
       }
-    });
-    stage.addEventListener('lostpointercapture', event => {
-      if (swipeStart?.id === event.pointerId) swipeStart = undefined;
-    });
+    }, { passive: true });
+    stage.addEventListener('touchcancel', () => {
+      swipeStart = undefined;
+      scheduleAutoplay();
+    }, { passive: true });
 
     controls.addEventListener('click', event => {
       const button = event.target.closest('button[data-slide-step]');
-      if (button) showSlide(active + Number(button.dataset.slideStep));
+      if (button) moveSlide(Number(button.dataset.slideStep));
     });
     controls.addEventListener('keydown', event => {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
-        showSlide(active + (event.key === 'ArrowLeft' ? -1 : 1));
+        moveSlide(event.key === 'ArrowLeft' ? -1 : 1);
       }
     });
   }
